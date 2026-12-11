@@ -1554,10 +1554,12 @@ try{
     sheet('<h4 style="color:#a33">'+(tx?'Hapus riwayat pesanan':'Hapus riwayat void')+'</h4>'
       +'<div style="margin:12px 0;text-align:center"><b>'+list.length+(tx?' transaksi':' catatan void')+'</b> · '+rp(sum(list))+'</div>'
       +'<div style="font-size:12px;color:#4a5f55">'+warn+'</div>'
+      +'<label for="dpn">PIN void</label><input id="dpn" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="PIN 4 digit" style="width:100%;min-height:44px;margin:6px 0 4px;padding:0 12px;border:1px solid #b9c4bd;border-radius:10px;background:#fff;color:#1b2a22;user-select:text;box-sizing:border-box"><div id="der" style="color:#a33;min-height:18px;font-size:12px"></div>'
       +'<div class="acts"><button id="dn">Batal</button><button id="dy" style="background:#a33!important">Hapus</button></div>');
     $('#dn').onclick=close;
     $('#dy').onclick=function(){
       if(!allowed())return close();
+      if($('#dpn').value!==db.pcfg.vp){$('#der').textContent='PIN void salah.';$('#dpn').value='';return}
       if(window.fbReady&&!fbReady())return alert('Belum tersambung ke server. Tunggu titik hijau di kanan atas, lalu coba lagi.');
       if(tx)db.tx=[];else db.voids=[];
       save();close();show('riwayat');
@@ -2174,6 +2176,38 @@ rHist=function(){
   bar.addEventListener('click',function(e){var b=e.target.closest('[data-ht]');if(b)set(b.dataset.ht)});
   H.appendChild(bar);H.appendChild(p1);H.appendChild(p2);set(tab);
 };
+})();
+</script>
+<script id="anadelpin">
+/* Hapus data analisis (Hapus semua data) memakai PIN void, hanya Kasir 1-3 */
+(function(){
+  var ra=rAna;
+  function allowed(){if(!me)return false;for(var i=0;i<db.users.length;i++)if(db.users[i].p===me.p)return i<3;return false}
+  function close(){$('#modal').classList.remove('on')}
+  function ask(){
+    if(!allowed()||!db.tx.length)return;
+    $('#rc').innerHTML='<h4 style="color:#a33">Hapus data analisis</h4>'
+      +'<div style="margin:12px 0;text-align:center"><b>'+db.tx.length+' transaksi</b></div>'
+      +'<div style="font-size:12px;color:#4a5f55">Semua data penjualan yang dipakai Analisis dihapus dari semua perangkat. Omzet, laporan shift, dan menu terlaris ikut berubah. Harga modal dan biaya operasional tidak ikut terhapus. Tidak bisa dibatalkan.</div>'
+      +'<label for="apn">PIN void</label><input id="apn" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="PIN 4 digit" style="width:100%;min-height:44px;margin:6px 0 4px;padding:0 12px;border:1px solid #b9c4bd;border-radius:10px;background:#fff;color:#1b2a22;user-select:text;box-sizing:border-box"><div id="aer" style="color:#a33;min-height:18px;font-size:12px"></div>'
+      +'<div class="acts"><button id="an">Batal</button><button id="ay" style="background:#a33!important">Hapus</button></div>';
+    $('#modal').classList.add('on');
+    $('#an').onclick=close;
+    $('#ay').onclick=function(){
+      if(!allowed())return close();
+      if($('#apn').value!==db.pcfg.vp){$('#aer').textContent='PIN void salah.';$('#apn').value='';return}
+      if(window.fbReady&&!fbReady())return alert('Belum tersambung ke server. Tunggu titik hijau di kanan atas, lalu coba lagi.');
+      db.tx=[];db.seq=1;save();close();rAna();
+    };
+  }
+  rAna=function(){
+    ra.apply(this,arguments);
+    var b=document.getElementById('rst');
+    if(!b)return;
+    if(!allowed()){b.style.display='none';return}
+    b.textContent='Hapus semua data';
+    b.onclick=function(e){if(e)e.preventDefault();ask()};
+  };
 })();
 </script>
 </body></html><script async src="/.netlify/scripts/hud?variant=public" data-nf-variant="public" data-netlify-site-id="3d7327c2-a973-4f82-9678-6c0797066449" data-app-host="app.netlify.com" data-account-tier="free"></script>
