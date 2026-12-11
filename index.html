@@ -606,6 +606,7 @@ try{if(localStorage.getItem("kasir-reset")!==RESET_ID){localStorage.removeItem("
 try{var s=JSON.parse(localStorage.getItem("kasir-kafe")||"null");if(s&&s.tx)db=s}catch(e){}
 function save(){try{localStorage.setItem("kasir-kafe",JSON.stringify(db))}catch(e){}}
 db.users=db.users||[{n:"Marsaf Sayed",p:"1234"},{n:"M. Irsyad",p:"2222"},{n:"Farrel Abhista",p:"3333"},{n:"Karyawan",p:"4444"}];
+db.pcfg=db.pcfg||{vp:"9999",ap:"0000"};if(!db.pcfg.vp)db.pcfg.vp="9999";if(!db.pcfg.ap)db.pcfg.ap="0000";
 db.shifts=db.shifts||[];db.sseq=db.sseq||1;if(db.shift===undefined)db.shift=null;
 db.open=db.open||{};db.cost=db.cost||{};db.tc=db.tc||12;var curTable=null;
 var cart={},notes={},cat="Semua",pay="Tunai",taxOn=false,range="today",pin="";
@@ -801,16 +802,16 @@ function fMain(s){var m=sum(s);return '<div class="card"><h3>Shift #'+s.id+" sed
 function fKas(s){return '<div class="card"><h3>Kas keluar</h3>'+(s.ex.length?s.ex.map(function(e,i){return '<div class="kv"><span>'+esc(e.l)+'</span><span><b>'+rp(e.a)+'</b> <button data-a="delex" data-i="'+i+'" style="min-height:32px;width:32px;padding:0;border-radius:50%">×</button></span></div>'}).join(""):'<div class="mu" style="font-size:14px;margin-bottom:10px">Belum ada kas keluar.</div>')+'<label>Keterangan</label><input id="el" placeholder="beli es batu, galon, dll"><label>Nominal (Rp)</label><input id="ea" type="number" inputmode="numeric" min="1"><div class="er" id="er"></div><div class="btns"><button data-a="back">Kembali</button><button class="go" data-a="addex">Tambah</button></div></div>'}
 function fHand(s){var o=db.users.filter(function(u){return u.n!==s.kasir});return '<div class="card"><h3>Serah terima shift</h3>'+kv("Kas seharusnya",rp(expected(s)),"var(--brass)")+'<label>1. Hitungan laci oleh '+esc(s.kasir)+' (Rp)</label><input id="hc" type="number" inputmode="numeric" min="0"><div id="hd" class="mu" style="font-size:14px;margin:-4px 0 12px"></div><label>2. Kasir penerima</label><select id="hr">'+o.map(function(u){return '<option value="'+db.users.indexOf(u)+'">'+esc(u.n)+"</option>"}).join("")+'</select><label>PIN kasir penerima</label><input id="hp" type="password" inputmode="numeric" maxlength="4" autocomplete="off"><label>3. Jumlah yang dikonfirmasi penerima (Rp)</label><input id="hq" type="number" inputmode="numeric" min="0"><div class="er" id="er"></div><div class="btns"><button data-a="back">Kembali</button><button class="go" data-a="dohand">Serah terima</button></div></div>'}
 function fClose(s){var m=sum(s);return '<div class="card"><h3>Closing · tutup kasir</h3>'+kv("Modal awal",rp(s.modal))+kv("Penjualan tunai","+ "+rp(cashS(s)))+kv("Kas keluar","− "+rp(expOf(s)))+kv("Kas seharusnya",rp(expected(s)),"var(--brass)")+kv("QRIS",rp(m.QRIS))+kv("Transfer",rp(m.Transfer))+kv("Diskon diberikan",rp(m.disc))+'<label>Uang fisik di laci (Rp)</label><input id="cc" type="number" inputmode="numeric" min="0"><div id="cd" class="mu" style="font-size:14px;margin:-4px 0 12px"></div><label>Catatan shift</label><textarea id="nt" rows="2">'+esc(s.note||"")+'</textarea><div class="er" id="er"></div><div class="btns"><button data-a="back">Kembali</button><button class="go" data-a="doclose">Tutup &amp; simpan laporan</button></div></div>'}
-function fKasir(){return '<div class="card"><h3>Atur kasir &amp; PIN</h3>'+db.users.map(function(u,i){return '<label>Kasir '+(i+1)+'</label><input id="un'+i+'" value="'+esc(u.n)+'" placeholder="Nama"><input id="up'+i+'" value="'+esc(u.p)+'" inputmode="numeric" maxlength="4" placeholder="PIN 4 digit">'}).join("")+'<div class="er" id="er"></div><div class="btns"><button data-a="back">Kembali</button><button class="go" data-a="savek">Simpan</button></div></div>'}
-function fPass(){return '<div class="card"><h3>Atur kasir &amp; PIN</h3><label>Masukkan password</label><input id="kp" type="password" inputmode="numeric" autocomplete="off" placeholder="Password"><div class="er" id="er"></div><div class="btns"><button data-a="back">Kembali</button><button class="go" data-a="dopass">Buka</button></div></div>'}
+function fKasir(){return '<div class="card"><h3>Atur kasir &amp; PIN</h3><div class="mu" style="font-size:13px;margin:2px 0 -4px">PIN Kasir (untuk login)</div>'+db.users.map(function(u,i){return '<label>Kasir '+(i+1)+' · nama &amp; PIN login</label><input id="un'+i+'" value="'+esc(u.n)+'" placeholder="Nama"><input id="up'+i+'" value="'+esc(u.p)+'" inputmode="numeric" maxlength="4" placeholder="PIN 4 digit">'}).join("")+'<div class="mu" style="font-size:13px;margin:14px 0 -4px">PIN lainnya</div><label>PIN Void (konfirmasi void)</label><input id="vpin" value="'+esc(db.pcfg.vp)+'" inputmode="numeric" maxlength="4" placeholder="PIN 4 digit"><label>PIN buka Atur kasir &amp; PIN</label><input id="apin" value="'+esc(db.pcfg.ap)+'" inputmode="numeric" maxlength="4" placeholder="PIN 4 digit"><div class="er" id="er"></div><div class="btns"><button data-a="back">Kembali</button><button class="go" data-a="savek">Simpan</button></div></div>'}
+function fPass(){return '<div class="card"><h3>Atur kasir &amp; PIN</h3><label>Masukkan PIN pembuka</label><input id="kp" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN"><div class="er" id="er"></div><div class="btns"><button data-a="back">Kembali</button><button class="go" data-a="dopass">Buka</button></div></div>'}
 function act(a,i){
   var s=db.shift,now=Date.now();
   if(a==="back"){shv="main";return rShift()}
-  if(a==="kasir"){shv="kpass";rShift();var kp=$("#kp");if(kp)kp.focus();return}if(a==="dopass"){if($("#kp").value!=="0000")return er("Password salah.");shv="kasir";return rShift()}if(a==="kas"||a==="hand"||a==="close"){shv=a;return rShift()}
+  if(a==="kasir"){shv="kpass";rShift();var kp=$("#kp");if(kp)kp.focus();return}if(a==="dopass"){if($("#kp").value!==db.pcfg.ap)return er("PIN salah.");shv="kasir";return rShift()}if(a==="kas"||a==="hand"||a==="close"){shv=a;return rShift()}
   if(a==="open"){var m=N("om");if(!(m>=0))return er("Isi uang modal awal (boleh 0).");db.shift={id:db.sseq++,kasir:me.n,openAt:now,modal:m,ex:[],note:""};save();shv="main";return rShift()}
   if(a==="addex"){var l=$("#el").value.trim(),v=N("ea");if(!l||!(v>0))return er("Isi keterangan dan nominal.");s.ex.push({l:l,a:v});save();return rShift()}
   if(a==="delex"){s.ex.splice(+i,1);save();return rShift()}
-  if(a==="savek"){var u=[],ps={};for(var k=0;k<db.users.length;k++){var n=$("#un"+k).value.trim(),p=$("#up"+k).value.trim();if(!n||!/^\d{4}$/.test(p))return er("Nama wajib diisi dan PIN harus 4 digit angka.");if(ps[p])return er("PIN tidak boleh sama antar kasir.");ps[p]=1;u.push({n:n,p:p})}var mi=db.users.indexOf(me);db.users=u;if(mi>=0)me=u[mi];if(db.shift&&mi>=0&&db.shift.kasir===db.users[mi].n){}save();shv="main";return rShift()}
+  if(a==="savek"){var u=[],ps={};for(var k=0;k<db.users.length;k++){var n=$("#un"+k).value.trim(),p=$("#up"+k).value.trim();if(!n||!/^\d{4}$/.test(p))return er("Nama wajib diisi dan PIN harus 4 digit angka.");if(ps[p])return er("PIN tidak boleh sama antar kasir.");ps[p]=1;u.push({n:n,p:p})}var vp=$("#vpin").value.trim(),ap=$("#apin").value.trim();if(!/^\d{4}$/.test(vp))return er("PIN void harus 4 digit angka.");if(!/^\d{4}$/.test(ap))return er("PIN buka pengaturan harus 4 digit angka.");if(ps[vp])return er("PIN void harus berbeda dari PIN semua kasir.");db.pcfg={vp:vp,ap:ap};var mi=db.users.indexOf(me);db.users=u;if(mi>=0)me=u[mi];if(db.shift&&mi>=0&&db.shift.kasir===db.users[mi].n){}save();shv="main";return rShift()}
   if(a==="dohand"){var c=N("hc"),q=N("hq"),r=db.users[+$("#hr").value];if(!(c>=0)||!(q>=0))return er("Isi hitungan laci dan jumlah konfirmasi.");if($("#hp").value!==r.p)return er("PIN penerima salah.");if(c!==q)return er("Jumlah belum cocok ("+rp(c)+" vs "+rp(q)+"). Hitung ulang bersama.");
     var ex=expected(s);s.end=now;s.close={type:"handover",t:now,counted:c,expected:ex,diff:c-ex,to:r.n};db.shifts.push(s);db.shift={id:db.sseq++,kasir:r.n,openAt:now,modal:q,ex:[],note:"",from:s.kasir};me=r;save();shv="main";rShift();return report(s,false)}
   if(a==="doclose"){var c2=N("cc");if(!(c2>=0))return er("Isi uang fisik di laci.");var e2=expected(s);s.end=now;s.note=$("#nt").value;s.close={type:"closing",t:now,counted:c2,expected:e2,diff:c2-e2};db.shifts.push(s);db.shift=null;save();shv="main";return report(s,true)}
@@ -862,12 +863,12 @@ function lines(a){return a.map(function(i){return `<div class='r'><span>${i.q}×
 function tot(a,t){return lines(a)+`<hr><div class='r'><b>Total</b><b>${rp(t)}</b></div>`}
 function info(t,m){sheet(`<h4>${t}</h4><p style='text-align:center;margin:14px 0'>${m}</p><div class='acts'><button id='vn'>Mengerti</button></div>`);$('#vn').onclick=close}
 function ask(t,s,ok){
-  sheet(`<h4 style='color:#a33'>${t}</h4><div style='margin:12px 0'>${s}</div><label for='vw'>Alasan void (wajib)</label><input id='vw' placeholder='mis. salah input, pelanggan batal' style='width:100%;min-height:44px;margin:6px 0 4px;padding:0 12px;border:1px solid #b9c4bd;border-radius:10px;background:#fff;color:#1b2a22;user-select:text'><label for='vpn'>PIN kasir (konfirmasi)</label><input id='vpn' type='password' inputmode='numeric' maxlength='4' autocomplete='off' placeholder='PIN 4 digit' style='width:100%;min-height:44px;margin:6px 0 4px;padding:0 12px;border:1px solid #b9c4bd;border-radius:10px;background:#fff;color:#1b2a22;user-select:text;box-sizing:border-box'><div id='ver' style='color:#a33;min-height:18px;font-size:12px'></div><div class='acts'><button id='vn'>Batal</button><button id='vy' style='background:#a33!important'>Void</button></div>`);
+  sheet(`<h4 style='color:#a33'>${t}</h4><div style='margin:12px 0'>${s}</div><label for='vw'>Alasan void (wajib)</label><input id='vw' placeholder='mis. salah input, pelanggan batal' style='width:100%;min-height:44px;margin:6px 0 4px;padding:0 12px;border:1px solid #b9c4bd;border-radius:10px;background:#fff;color:#1b2a22;user-select:text'><label for='vpn'>PIN void</label><input id='vpn' type='password' inputmode='numeric' maxlength='4' autocomplete='off' placeholder='PIN 4 digit' style='width:100%;min-height:44px;margin:6px 0 4px;padding:0 12px;border:1px solid #b9c4bd;border-radius:10px;background:#fff;color:#1b2a22;user-select:text;box-sizing:border-box'><div id='ver' style='color:#a33;min-height:18px;font-size:12px'></div><div class='acts'><button id='vn'>Batal</button><button id='vy' style='background:#a33!important'>Void</button></div>`);
   $('#vn').onclick=close;
   $('#vy').onclick=function(){var w=$('#vw').value.trim();
     if(!can())return info('Tidak diizinkan','Hanya Kasir 1–3 yang bisa void.');
     if(w.length<3){$('#ver').textContent='Isi alasan void (minimal 3 huruf).';return}
-    if(!me||$('#vpn').value!==me.p){$('#ver').textContent='PIN salah.';$('#vpn').value='';return}
+    if(!me||$('#vpn').value!==db.pcfg.vp){$('#ver').textContent='PIN void salah.';$('#vpn').value='';return}
     ok(w);save();close();refresh()};
 }
 /* void transaksi yang sudah dibayar (shift berjalan) */
@@ -1008,7 +1009,7 @@ function form(){
       "<label for='am-n'>Nama menu</label><input id='am-n' maxlength='30' placeholder='mis. Kopi Susu' autocomplete='off' style='"+IS+"'>"+
       "<label for='am-p'>Harga (Rp)</label><input id='am-p' type='number' inputmode='numeric' min='1' placeholder='mis. 18000' style='"+IS+"'>"+
       "<label for='am-c'>Kategori</label><select id='am-c' style='"+IS+"'>"+CT.map(function(c){return "<option"+(c===cat?" selected":"")+">"+c+"</option>"}).join("")+"</select>"+
-      "<button id='am-ok' style='width:100%;min-height:44px;border-radius:10px;background:#093622;color:#f4ebdd;border:0'>Tambahkan ke daftar</button></div>"+
+      "<button id='am-ok' style='width:100%;min-height:44px;border-radius:10px;background:#004225!important;color:#fff!important;border:0'>Tambahkan ke daftar</button></div>"+
     "<div id='em-l' style='max-height:42vh;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-right:4px;margin-top:6px'></div>"+
     "<div id='em-er' style='color:#a33;min-height:18px;margin-top:8px;font-size:12px'></div>"+
     "<div class='acts'><button id='em-x'>Batal</button><button id='em-ok'>Simpan</button></div>";
@@ -1099,7 +1100,7 @@ function ent(o){return o?Object.keys(o).filter(function(k){return o[k]!=null}).m
 function flat(){
   var o={};
   o.meta=JSON.stringify({rid:RESET_ID,seq:db.seq,sseq:db.sseq,vseq:db.vseq,mseq:db.mseq,tc:db.tc});
-  o.users=JSON.stringify(db.users);o.shift=db.shift?JSON.stringify(db.shift):null;
+  o.users=JSON.stringify(db.users);o.pcfg=JSON.stringify(db.pcfg);o.shift=db.shift?JSON.stringify(db.shift):null;
   o.open=JSON.stringify(db.open);o.menuX=JSON.stringify(db.menuX||[]);o.cost=JSON.stringify(db.cost||{});o.price=JSON.stringify(db.price||{});o.menuDel=JSON.stringify(db.menuDel||[]);
   db.tx.forEach(function(x){o["tx/"+x.id]=JSON.stringify(x)});
   (db.voids||[]).forEach(function(x){o["void/"+x.vid]=JSON.stringify(x)});
@@ -1107,7 +1108,7 @@ function flat(){
   return o;
 }
 function raw(v){
-  var o={};["meta","users","shift","open","menuX","cost","price","menuDel"].forEach(function(k){o[k]=v[k]==null?null:v[k]});
+  var o={};["meta","users","pcfg","shift","open","menuX","cost","price","menuDel"].forEach(function(k){o[k]=v[k]==null?null:v[k]});
   [["tx","tx"],["voids","void"],["shifts","shifts"]].forEach(function(p){ent(v[p[1]]).forEach(function(e){o[p[0]+"/"+e[0]]=e[1]})});
   return o;
 }
@@ -1129,7 +1130,7 @@ function onSnap(v){
   var r=raw(v);if(ready&&same(r,last))return;
   applying=true;
   var cmp=function(f){return function(a,b){return f(a)-f(b)}};
-  db.users=P(v.users,db.users);db.shift=P(v.shift,null);db.open=P(v.open,{});db.menuX=P(v.menuX,[]);db.cost=P(v.cost,db.cost||{});db.price=P(v.price,db.price||{});db.menuDel=P(v.menuDel,[]);db.tc=m.tc||12;
+  db.users=P(v.users,db.users);db.pcfg=P(v.pcfg,db.pcfg);if(!db.pcfg.vp)db.pcfg.vp="9999";if(!db.pcfg.ap)db.pcfg.ap="0000";db.shift=P(v.shift,null);db.open=P(v.open,{});db.menuX=P(v.menuX,[]);db.cost=P(v.cost,db.cost||{});db.price=P(v.price,db.price||{});db.menuDel=P(v.menuDel,[]);db.tc=m.tc||12;
   var col=function(o){return ent(o).map(function(e){return P(e[1],null)}).filter(Boolean)};
   db.tx=col(v.tx).sort(function(a,b){return a.t-b.t||a.id-b.id});
   db.voids=col(v.void).sort(cmp(function(x){return x.vid}));
@@ -1889,14 +1890,14 @@ $('#lines').addEventListener('click',function(e){
 function vitem(id){
   var m=byId(id),l=lk(id);if(!m||!l)return;
   if(!can())return info('Void tidak diizinkan','Item ini sudah dikirim ke dapur (Done) sehingga tidak bisa dikurangi. Hanya Kasir 1–3 yang bisa void item.');
-  sheet('<h4 style="color:#a33">Void item'+(curTable?' · '+lbl(curTable):'')+'</h4><div style="margin:12px 0"><b>'+esc(m[1])+'</b> · '+rp(m[2])+'<br>Sudah dikirim: '+l+'</div><label for="vi-q">Jumlah di-void</label><input id="vi-q" class="sp-i" type="number" min="1" max="'+l+'" value="1" inputmode="numeric"><label for="vw2">Alasan void (wajib)</label><input id="vw2" class="sp-i" placeholder="mis. salah input, pelanggan batal"><label for="vpn2">PIN kasir (konfirmasi)</label><input id="vpn2" class="sp-i" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="PIN 4 digit"><div id="vi-e" style="color:#a33;min-height:18px;font-size:12px"></div><div class="acts"><button id="vn">Batal</button><button id="vy" style="background:#a33!important">Void</button></div>');
+  sheet('<h4 style="color:#a33">Void item'+(curTable?' · '+lbl(curTable):'')+'</h4><div style="margin:12px 0"><b>'+esc(m[1])+'</b> · '+rp(m[2])+'<br>Sudah dikirim: '+l+'</div><label for="vi-q">Jumlah di-void</label><input id="vi-q" class="sp-i" type="number" min="1" max="'+l+'" value="1" inputmode="numeric"><label for="vw2">Alasan void (wajib)</label><input id="vw2" class="sp-i" placeholder="mis. salah input, pelanggan batal"><label for="vpn2">PIN void</label><input id="vpn2" class="sp-i" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="PIN 4 digit"><div id="vi-e" style="color:#a33;min-height:18px;font-size:12px"></div><div class="acts"><button id="vn">Batal</button><button id="vy" style="background:#a33!important">Void</button></div>');
   $('#vn').onclick=close;
   $('#vy').onclick=function(){
     var q=Math.round(+$('#vi-q').value),w=$('#vw2').value.trim();
     if(!can())return close();
     if(!(q>=1&&q<=l)){$('#vi-e').textContent='Jumlah harus 1–'+l+'.';return}
     if(w.length<3){$('#vi-e').textContent='Isi alasan void (minimal 3 huruf).';return}
-    if(!me||$('#vpn2').value!==me.p){$('#vi-e').textContent='PIN salah.';$('#vpn2').value='';return}
+    if(!me||$('#vpn2').value!==db.pcfg.vp){$('#vi-e').textContent='PIN void salah.';$('#vpn2').value='';return}
     db.voids.push({kind:'item',vid:db.vseq++,t:Date.now(),tb:curTable||'',items:[{n:m[1],p:m[2],q:q}],total:m[2]*q,k:me.n,sh:db.shift?db.shift.id:0,void:{by:me.n,t:Date.now(),why:w}});
     if(window.vck)vck(curTable,[{n:m[1],q:q}],w);
     cart[id]-=q;if(cart[id]<=0)delete cart[id];
