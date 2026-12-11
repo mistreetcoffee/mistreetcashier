@@ -1526,6 +1526,49 @@ try{
     $('#cash').value = '';
     setMode('pay');
   };
+  /* Keluar ke Display meja saat ada pesanan yang belum Done: tanya dulu */
+  var leaving = false;
+  v.addEventListener('click', function(e){
+    var b = e.target.closest && e.target.closest('header.bar button[data-go="meja"]');
+    if(!b || window.kmode === 'pay') return;
+    if(!curTable || !unprinted().length) return;
+    e.stopImmediatePropagation(); e.preventDefault();
+    flush();
+    var n = unprinted().reduce(function(a, i){ return a + (i.qty || 0); }, 0);
+    $('#rc').innerHTML = '<h4>Pesanan belum Done</h4>'
+      + '<div style="margin:12px 0;text-align:center"><b>' + lbl(curTable) + '</b> · ' + n + ' item belum dikirim ke dapur</div>'
+      + '<div style="font-size:12px;color:#4a5f55;text-align:center">Apakah pesanan ini sudah Done? Jika Ya, checker dicetak dan pesanan tersimpan. Jika Tidak, item baru dibatalkan (tidak diinput) dan meja kembali seperti sebelumnya.</div>'
+      + '<div class="acts" style="flex-wrap:wrap"><button id="lv-c">Kembali</button><button id="lv-n">Tidak, batalkan</button><button id="lv-y">Ya, Done</button></div>';
+    $('#modal').classList.add('on');
+    function close(){ $('#modal').classList.remove('on'); }
+    $('#lv-c').onclick = close;
+    $('#lv-n').onclick = function(){
+      /* batalkan input: meja kembali seperti sebelum pesanan ini dibuat.
+         Meja baru -> kosong. Meja yang sudah punya item Done -> kembali ke item Done itu saja. */
+      var o = db.open[curTable], ck = o && o.ck;
+      if(ck){
+        var c = JSON.parse(JSON.stringify(ck)), nt = c._n || {};
+        delete c._n;
+        var n2 = {}; Object.keys(nt).forEach(function(k){ if(c[k]) n2[k] = nt[k]; });
+        var r = {cart: c, disc: o.disc || 0, tax: !!o.tax, ck: JSON.parse(JSON.stringify(ck))};
+        if(Object.keys(n2).length) r.nt = n2;
+        db.open[curTable] = r;
+      } else {
+        delete db.open[curTable];
+      }
+      cart = {}; notes = {};
+      save();
+      close(); show('meja');
+      if(window.fbReady && !fbReady()) alert('Belum tersambung ke server (titik hijau). Tunggu sampai tersambung supaya perubahan ini juga berlaku di perangkat lain.');
+    };
+    $('#lv-y').onclick = async function(){
+      if(leaving) return; leaving = true;
+      try{
+        if(await doCheck()){ close(); show('meja'); }
+        else close();
+      } finally { leaving = false; }
+    };
+  }, true);
   v.querySelector('header.bar button[data-go]').addEventListener('click', function(e){
     if(window.kmode === 'pay'){ e.stopPropagation(); setMode('in'); }
   });
