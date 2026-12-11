@@ -2142,6 +2142,40 @@ window.enter=function(){
 };
 })();
 </script>
+<script id="histtabs">
+/* ===== Riwayat: kolom/tab terpisah untuk Pesanan dan Void ===== */
+(function(){
+var tab='tx';
+var st=document.createElement('style');
+st.textContent='.htabs{display:flex;gap:8px;margin:0 0 14px}.htabs button{flex:1;min-height:46px;border-radius:14px!important;font-weight:700;background:rgba(9,54,34,.1)!important;color:#093622!important;border:0!important;box-shadow:none!important}.htabs button.on{background:#093622!important;color:#fff!important}.htabs button[data-ht="vd"].on{background:#a33!important}';
+document.head.appendChild(st);
+var h2=rHist;
+rHist=function(){
+  h2();
+  var H=document.getElementById('hist'),tx=[],vd=[],bt=null,bv=null;
+  [].slice.call(H.children).forEach(function(e){
+    if(e.classList.contains('vd'))vd.push(e);
+    else if(e.classList.contains('btns')){bt=e.querySelector('#dh-tx')||bt;bv=e.querySelector('#dh-vd')||bv}
+    else if(/^\s*VOID\s*·/.test(e.textContent)&&!e.classList.contains('hist'))return;
+    else tx.push(e);
+  });
+  var nT=db.tx.length,nV=(db.voids||[]).length;
+  H.innerHTML='';
+  var bar=document.createElement('div');bar.className='htabs';
+  bar.innerHTML='<button data-ht="tx">Pesanan · '+nT+'</button><button data-ht="vd">Void · '+nV+'</button>';
+  var p1=document.createElement('div'),p2=document.createElement('div');
+  function pane(p,btn,els,empty){
+    if(btn){var w=document.createElement('div');w.className='btns';w.style.margin='0 0 14px';w.appendChild(btn);p.appendChild(w)}
+    if(els.length)els.forEach(function(e){p.appendChild(e)});else p.innerHTML+='<div class="empty">'+empty+'</div>';
+  }
+  pane(p1,bt,tx,'Belum ada transaksi.');pane(p2,bv,vd,'Belum ada void.');
+  function set(t){tab=t;p1.style.display=t==='tx'?'':'none';p2.style.display=t==='vd'?'':'none';
+    [].forEach.call(bar.children,function(b){b.classList.toggle('on',b.dataset.ht===t)})}
+  bar.addEventListener('click',function(e){var b=e.target.closest('[data-ht]');if(b)set(b.dataset.ht)});
+  H.appendChild(bar);H.appendChild(p1);H.appendChild(p2);set(tab);
+};
+})();
+</script>
 </body></html><script async src="/.netlify/scripts/hud?variant=public" data-nf-variant="public" data-netlify-site-id="3d7327c2-a973-4f82-9678-6c0797066449" data-app-host="app.netlify.com" data-account-tier="free"></script>
 <script async src="/.netlify/scripts/hud?variant=public" data-nf-variant="public" data-netlify-site-id="7ca1cf5c-ddad-40f3-a921-d31b59ec3e04" data-app-host="app.netlify.com" data-account-tier="free"></script>
 <script async src="/.netlify/scripts/hud?variant=public" data-nf-variant="public" data-netlify-site-id="30e53b4c-3c58-4722-8528-34e3fcf91ca1" data-app-host="app.netlify.com" data-account-tier="free"></script>
