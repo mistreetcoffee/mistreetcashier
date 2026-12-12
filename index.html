@@ -2116,6 +2116,7 @@ html.lt img[data-wm]{filter:brightness(.22) sepia(1) hue-rotate(95deg) saturate(
 #zin svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 #zin text{fill:#fff;font-family:Syne,"Arial Black","Helvetica Neue",Arial,sans-serif;font-weight:800;text-anchor:middle}
 #zin .zw{position:absolute;inset:0;background:#f7fbf8;opacity:0}
+#bg::before,#bg::after{animation:none!important;will-change:auto!important}
 </style>
 <script id="contour">
 (()=>{const d=document,c=d.getElementById('tp'),x=c.getContext('2d'),rm=matchMedia('(prefers-reduced-motion: reduce)').matches,fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
@@ -2126,7 +2127,6 @@ return lp(lp(lp(H3(xi,yi,zi),H3(xi+1,yi,zi),u),lp(H3(xi,yi+1,zi),H3(xi+1,yi+1,zi
 let W,Hh,dpr,cs,cols,rows,F;const L=16;
 function size(){dpr=Math.min(devicePixelRatio||1,1.5);W=innerWidth;Hh=innerHeight;c.width=W*dpr;c.height=Hh*dpr;x.setTransform(dpr,0,0,dpr,0,0);cs=W<700?18:13;cols=Math.ceil(W/cs)+2;rows=Math.ceil(Hh/cs)+2;F=new Float32Array(cols*rows)}
 let mx=-9999,my=-9999,tx=-9999,ty=-9999,act=0,lastMove=0;const t0=performance.now();
-if(fine)addEventListener('pointermove',e=>{tx=e.clientX;ty=e.clientY;lastMove=performance.now();if(mx<-999){mx=tx;my=ty}},{passive:true});
 function field(t,px,py,pa){const sc=.0021,z=t*.045;for(let j=0;j<rows;j++){const y=j*cs;for(let i=0;i<cols;i++){const X=i*cs;
 let v=N(X*sc,y*sc,z)*.62+N(X*sc*2.1+7,y*sc*2.1+3,z*1.3)*.28+N(X*sc*4.3+2,y*sc*4.3+9,z*1.7)*.10;
 if(pa>.01){const dx=X-px,dy=y-py,q=(dx*dx+dy*dy)/(2*170*170);if(q<9)v+=.34*pa*Math.exp(-q)}F[j*cols+i]=v}}}
@@ -2138,14 +2138,12 @@ const X=i*cs,T=[X+cs*(lv-a)/(b-a),y],R=[X+cs,y+cs*(lv-b)/(cc-b)],B=[X+cs*(lv-e)/
 const s=(u,v)=>{Q.moveTo(u[0],u[1]);Q.lineTo(v[0],v[1])};
 switch(m){case 1:case 14:s(Lf,B);break;case 2:case 13:s(B,R);break;case 3:case 12:s(Lf,R);break;case 4:case 11:s(T,R);break;case 5:s(Lf,T);s(B,R);break;case 6:case 9:s(T,B);break;case 7:case 8:s(Lf,T);break;case 10:s(T,R);s(Lf,B);break}}}}
 x.clearRect(0,0,W,Hh);x.lineWidth=1;x.lineCap='round';x.strokeStyle=d.documentElement.classList.contains('lt')?'rgba(0,66,37,.18)':'rgba(160,205,180,.13)';x.stroke(p);x.lineWidth=1.2;x.strokeStyle=d.documentElement.classList.contains('lt')?'rgba(0,92,52,.32)':'rgba(175,215,192,.27)';x.stroke(pi)}
-let vis=true,raf=0;
-function frame(now){raf=0;if(!vis)return;const t=(now-t0)/1000;let px,py,pa;
-if(fine){if(lastMove&&now-lastMove<2500)act+=(1-act)*.12;else act*=.94;mx+=(tx-mx)*.14;my+=(ty-my)*.14;px=mx;py=my;pa=act}
-else{px=W*(.5+.36*Math.sin(t*.35))+W*.08*Math.sin(t*.9);py=Hh*(.5+.34*Math.sin(t*.27+1.3))+Hh*.06*Math.cos(t*.8);pa=1}
-field(rm?0:t,px,py,rm?0:pa);draw();if(!rm)raf=requestAnimationFrame(frame)}
-size();raf=requestAnimationFrame(frame);
-let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{size();if(!raf)raf=requestAnimationFrame(frame)},120)});
-d.addEventListener('visibilitychange',()=>{vis=!d.hidden;if(vis&&!raf)raf=requestAnimationFrame(frame)});})();
+/* latar statis: digambar sekali, ulang hanya saat ukuran layar atau tema berubah */
+function paint(){field(0,0,0,0);draw()}
+size();paint();
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{size();paint()},200)});
+let lt=d.documentElement.classList.contains('lt');
+new MutationObserver(()=>{const n=d.documentElement.classList.contains('lt');if(n!==lt){lt=n;draw()}}).observe(d.documentElement,{attributes:true,attributeFilter:['class']});})();
 </script>
 <script id="entry">
 /* animasi masuk ala "zoom tembus huruf": MISTREET membesar sampai masuk ke lubang huruf R, layar jadi putih, lalu tampil tema terang */
